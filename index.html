@@ -1,28 +1,55 @@
 <!DOCTYPE html>
 <html lang="zh-HK"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>聯機麻雀 – 廣東 / 台灣 / 越南</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08432b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>聯機麻雀 v7 – 廣東 / 台灣 / 越南</title>
 <style>
+:root{--tw:min(40px,calc((100vw - 48px)/9 - 4px))}
+html{-webkit-text-size-adjust:100%}
 body{font-family:"PingFang HK","Microsoft JhengHei",sans-serif;background:radial-gradient(#0f7a4d,#08432b);color:#fff;margin:0;padding:10px}
+h2{margin:6px 0}
 .box{background:rgba(0,0,0,.28);border-radius:10px;padding:8px;margin:6px 0}
-button{padding:7px 14px;margin:2px;border:0;border-radius:6px;font-size:15px;cursor:pointer}
-input,select{padding:5px;font-size:14px}
-.tile{display:inline-block;width:40px;height:56px;border-radius:5px;background:linear-gradient(160deg,#fffef6,#efe8c8);border-bottom:5px solid #1c8c52;box-shadow:1px 3px 3px rgba(0,0,0,.5);margin:2px;vertical-align:bottom;position:relative;box-sizing:content-box}
-.tile svg{display:block;width:100%;height:100%}
-.tile.sm{width:25px;height:35px;border-bottom-width:3px;border-radius:3px;margin:1px}
+button{padding:7px 14px;margin:2px;border:0;border-radius:6px;font-size:15px;cursor:pointer;touch-action:manipulation}
+input,select{padding:6px;font-size:16px;max-width:100%}
+.tile{display:inline-block;width:var(--tw);aspect-ratio:5/7;border-radius:5px;background:linear-gradient(160deg,#fffef6,#efe8c8);border-bottom:calc(var(--tw)*.125) solid #1c8c52;box-shadow:1px 3px 3px rgba(0,0,0,.5);margin:2px;vertical-align:bottom;position:relative;box-sizing:content-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tile svg{display:block;width:100%;height:auto}
+.tile.sm{width:max(18px,calc(var(--tw)*.62));border-bottom-width:3px;border-radius:3px;margin:2px}
+.tile.mini{width:11px;border-bottom-width:2px;border-radius:2px;margin:1px;box-shadow:none}
 .tile.back{background:linear-gradient(160deg,#35b777,#17704a);border-bottom-color:#0c4a2f}
 .tile.joker{background:linear-gradient(160deg,#fff7c9,#f0dc8a);border-bottom-color:#b8860b}
 .tile .rep{position:absolute;left:0;right:0;bottom:0;font-size:10px;background:rgba(0,0,0,.65);color:#fff;text-align:center;border-radius:0 0 4px 4px;line-height:12px}
 .tile.sm .rep{font-size:7px;line-height:9px}
-.tile.clk{cursor:pointer}.tile.clk:hover{transform:translateY(-8px)}
-.tile.new{margin-left:16px}.tile.lastd{outline:3px solid #ff0}
+.tile.clk{cursor:pointer}
+@media (hover:hover){.tile.clk:hover{transform:translateY(-8px)}}
+.tile.sel{transform:translateY(-12px);outline:3px solid #ffd54a}
+.tile.new{margin-left:calc(var(--tw)*.4)}.tile.lastd{outline:3px solid #fff}
 .tile.ting::after{content:"聽";position:absolute;top:-9px;right:-4px;background:#e67e22;color:#fff;font-size:10px;border-radius:8px;padding:0 3px}
 .row{display:flex;flex-wrap:wrap;gap:8px}.pl{flex:1;min-width:170px}
 .me{outline:3px solid gold}.hot{background:#d9322b;color:#fff;font-weight:bold;font-size:17px}.go{background:#27ae60;color:#fff}.warn{background:#7f8c8d;color:#fff}.stop{background:#c0392b;color:#fff}
 .cfg label{margin-right:10px;display:inline-block;margin-bottom:4px}
 .dim{opacity:.8;font-size:13px}.off{color:#ffb4a8;font-size:13px}
+.alert{background:#b71c1c;color:#fff;border-radius:6px;padding:6px;margin:4px 0;font-weight:bold}
+.dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 3px 0 8px;vertical-align:middle}
+.cnt{font-size:13px;opacity:.9}
+.dtile{display:inline-block;margin:2px;text-align:center;vertical-align:top}
+.dtile .tile{margin:0;display:block}
+.dtile .who{margin-top:2px;font-size:10px;line-height:13px;color:#111;font-weight:bold;border-radius:3px}
+#disc{max-height:220px;overflow:auto}
+@media (max-width:700px){
+ body{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ h2{font-size:18px}
+ .box{padding:6px}
+ #info{font-size:13px;line-height:1.5}
+ .pl{flex:1 1 calc(50% - 8px);min-width:0}
+ .cfg label{display:block;margin-right:0}
+ .cfg select,.cfg input[type=number]{width:100%}
+ button{min-height:42px;font-size:16px}
+ #disc{max-height:150px}
+ #mybox{position:sticky;bottom:0;z-index:5;background:#0a4a30;box-shadow:0 -4px 10px rgba(0,0,0,.45)}
+}
 </style></head><body>
-<h2>🀄 聯機麻雀 <span class="dim">廣東13張 / 台灣16張 / 越南(百搭)</span></h2>
+<h2>🀄 聯機麻雀 <span class="dim">廣東13張 / 台灣16張 / 越南(百搭) · v7</span></h2>
 <div id="login" class="box">
  名字 <input id="name" size="8"> 房號 <input id="room" size="6" value="1234">
  <button class="go" onclick="join()">加入房間</button>
@@ -40,18 +67,18 @@ input,select{padding:5px;font-size:14px}
    <label>起糊 <select id="cMin" onchange="saveCfg()"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select>番</label>
    <label>封頂 <select id="cCap" onchange="saveCfg()"><option>5</option><option>7</option><option>8</option><option>10</option><option>13</option></select>番</label>
    <label>賠付 <select id="cPay" onchange="saveCfg()"><option value="full">全銃(出銃者包2倍)</option><option value="half">半銃(出銃者1倍,餘家各半)</option></select></label>
-   <label>單位 <input id="cUnit" type="number" value="1" style="width:60px" onchange="saveCfg()"></label>
+   <label>單位 <input id="cUnit" type="number" value="1" style="width:70px" onchange="saveCfg()"></label>
    <label><input type="checkbox" id="cSpecial" onchange="saveCfg()">七對子/十三么(無百搭時)</label>
   </span>
   <span id="twCfg">
-   <label>底 <input id="cBase" type="number" value="30" style="width:60px" onchange="saveCfg()"></label>
-   <label>每台 <input id="cPer" type="number" value="10" style="width:60px" onchange="saveCfg()"></label>
+   <label>底 <input id="cBase" type="number" value="30" style="width:70px" onchange="saveCfg()"></label>
+   <label>每台 <input id="cPer" type="number" value="10" style="width:70px" onchange="saveCfg()"></label>
   </span>
   <div class="dim" id="vnNote" style="display:none">越南麻雀:加入8隻百搭(皇、萬、筒、索、筒索萬、番、東南西北、中發白)。百搭可代替所屬牌種,用於順子、刻子和眼。打出的百搭不能被食、碰、上。碰/上要先有真牌,優先次序:槓>碰>假碰(用百搭)>上>假上。全手無百搭食糊另加2番。</div>
  </div>
  <div class="row" id="players"></div>
- <div class="box"><b>牌海</b><div id="disc"></div></div>
- <div class="box"><b>我的牌</b> <span id="myextra"></span><div id="hand"></div><div id="acts"></div></div>
+ <div class="box"><b>牌海</b> <span id="legend" class="dim"></span><div id="stale"></div><div id="disc"></div></div>
+ <div class="box" id="mybox"><b>我的牌</b> <span id="myextra"></span><div id="hand"></div><div id="acts"></div></div>
  <div class="box" id="result"></div>
 </div>
 <div class="row">
@@ -69,12 +96,16 @@ const firebaseConfig={
 };
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
+const VER=7;
+const mySid=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const DEF={mode:'hk',len:'es',flowers:true,minFan:3,cap:10,pay:'full',unit:1,base:30,per:10,special:true,manual:false,multi:'head'};
 const ROUNDS={hand:0,e:1,es:2,all:4};
 const FLN=['','梅','蘭','菊','竹','春','夏','秋','冬'],ZN=['','東','南','西','北','中','發','白'],WN='東南西北',SUN={m:'萬',p:'筒',s:'索'};
 const NUM=['','一','二','三','四','五','六','七','八','九'];
 const HKU=[1,2,4,8,16,24,32,48,64,96,128,192,256,384];
-let R,seat=-1,G={},myName="",code="",lastResolved=0,lastAuto="",botKey="";
+const PC=['#ff5252','#29b6f6','#ff9800','#ab47bc'];
+const COARSE=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+let R,seat=-1,G={},myName="",code="",lastResolved=0,lastAuto="",botKey="",selKey="";
 document.getElementById('name').value=localStorage.mjName||"";
 
 /* ---------- 工具 ---------- */
@@ -144,7 +175,7 @@ function tileEl(t,small,click,cls){
  const d=document.createElement('div');d.className='tile'+(small?' sm':'')+(click?' clk':'')+(b[0]=='j'?' joker':'')+(cls?' '+cls:'');
  d.innerHTML=faceSVG(b)+(rep?`<span class="rep">${shortName(rep)}</span>`:'');
  if(click)d.onclick=click;return d;}
-function backEl(){const d=document.createElement('div');d.className='tile sm back';return d;}
+function backEl(){const d=document.createElement('div');d.className='tile mini back';return d;}
 
 /* ---------- 糊牌判斷(含百搭) ---------- */
 function solveAll(c,jl0,nS,first){
@@ -284,14 +315,19 @@ function penalty(s){const cfg=G.cfg,nm=x=>G.players[x].name;
 /* ---------- 房間 / 離開 / 在線狀態 ---------- */
 function markOnline(){if(!R||seat<0)return;const p=R.child('presence/'+seat);p.onDisconnect().remove();p.set(true);}
 db.ref('.info/connected').on('value',s=>{if(s.val())markOnline();});
+function exitLocal(msg){
+ if(R){R.off();R.child('history').off();}
+ seat=-1;G={};
+ document.getElementById('game').style.display='none';document.getElementById('login').style.display='';
+ if(msg)alert(msg);}
 function join(){
  myName=document.getElementById('name').value.trim();code=document.getElementById('room').value.trim();
  if(!myName||!code)return alert('請輸入名字及房號');
  localStorage.mjName=myName;R=db.ref('rooms/'+code);
  R.child('cfg').transaction(c=>c||DEF);
  R.child('players').transaction(p=>{p=p||{};
-  for(let s=0;s<4;s++)if(p[s]&&p[s].name==myName&&!p[s].bot){seat=s;return p;}
-  for(let s=0;s<4;s++)if(!p[s]){p[s]={name:myName};seat=s;return p;}
+  for(let s=0;s<4;s++)if(p[s]&&p[s].name==myName&&!p[s].bot){seat=s;p[s].sid=mySid;return p;}
+  for(let s=0;s<4;s++)if(!p[s]){p[s]={name:myName,sid:mySid};seat=s;return p;}
   seat=-1;return;},(e,ok)=>{
   if(!ok||seat<0)return alert('房間已滿');
   document.getElementById('login').style.display='none';document.getElementById('game').style.display='';
@@ -307,8 +343,7 @@ function leaveRoom(){
  pr.onDisconnect().cancel();pr.remove();
  if(playing)R.child('players/'+s).set({name:'電腦(原'+myName+')',bot:true});
  else R.child('players/'+s).remove();
- R.off();R.child('history').off();seat=-1;G={};
- document.getElementById('game').style.display='none';document.getElementById('login').style.display='';}
+ exitLocal();}
 function kick(s){
  if(!isHost()||!G.players[s])return;
  if(!confirm('請 '+G.players[s].name+' 離開座位?'))return;
@@ -351,7 +386,7 @@ function fixFlowers(S,s){let h=A(S.hands[s]),f=A(S.flowers[s]),w=A(S.wall);
  S.wall=J(w);S.hands[s]=J(sortH(h));S.flowers[s]=J(f);}
 function startHand(nx){
  const cfg=G.cfg,tw=cfg.mode=='tw',N=tw?16:13,w=newWall(tw||cfg.flowers,cfg.mode=='vn');
- const S={hands:{},melds:{},flowers:{},disc:'',turn:nx.dealer,phase:'discard',last:'',lastFrom:-1,lastKind:'',lastId:0,drawn:'',
+ const S={v:VER,hands:{},melds:{},flowers:{},disc:'',turn:nx.dealer,phase:'discard',last:'',lastFrom:-1,lastKind:'',lastId:0,drawn:'',
   kong:false,haidi:false,dealer:nx.dealer,rw:nx.rw,cnt:nx.cnt,hn:(nx.hn||0)+1,result:null,next:null,wall:''};
  for(let s=0;s<4;s++){S.hands[s]=J(w.splice(0,N));S.melds[s]='';S.flowers[s]='';}
  S.wall=J(w);
@@ -362,11 +397,13 @@ function commit(S){R.child('resp').remove();R.child('g').set(S);}
 function newMatch(){R.child('scores').set({0:0,1:0,2:0,3:0});startHand({dealer:0,rw:0,cnt:0,hn:0});}
 function nextHand(){startHand(Object.assign({},G.g.next,{hn:G.g.hn}));}
 
+/* 牌海每項格式: 牌@出牌座位 (例 m5@2),沒有@代表是舊版頁面打出 */
 function doDiscard(S,u,t){
  const h=A(S.hands[u]);h.splice(h.indexOf(t),1);S.hands[u]=J(sortH(h));
- S.disc=J(A(S.disc).concat(t));S.last=t;S.lastFrom=u;S.lastKind='discard';S.phase='claim';S.lastId=Date.now();S.drawn='';
+ S.disc=J(A(S.disc).concat(t+'@'+u));
+ S.last=t;S.lastFrom=u;S.lastKind='discard';S.phase='claim';S.lastId=Date.now();S.drawn='';
  commit(S);}
-function discard(t){const g=G.g;if(!g||g.phase!='discard'||g.turn!=seat)return;doDiscard(clone(),seat,t);}
+function discard(t){const g=G.g;if(!g||g.phase!='discard'||g.turn!=seat)return;selKey='';doDiscard(clone(),seat,t);}
 function afterKong(S,u){S.kong=true;
  if(!drawTile(S,u,true))return endHand(S,[],-1,{});
  S.haidi=false;S.turn=u;S.phase='discard';S.last='';S.lastKind='';commit(S);}
@@ -456,9 +493,8 @@ function ruleText(c){const m=c.mode=='tw'?`台灣16張 底${c.base} 每台${c.pe
  return m+` | ${c.manual?'手動食糊':'自動偵測'} | ${c.multi=='all'?'多家食糊':'頭碰'}`;}
 function render(){
  if(!G.cfg||seat<0)return;const pl=G.players||{},g=G.g,cfg=G.cfg,sc=G.scores||{},E=id=>document.getElementById(id);
- if(!pl[seat]||pl[seat].bot){ // 被房主請走或座位被代打
-  document.getElementById('game').style.display='none';document.getElementById('login').style.display='';
-  R.off();R.child('history').off();seat=-1;G={};alert('你已不在此房間座位(被請離或已離開)。');return;}
+ if(!pl[seat]||pl[seat].bot)return exitLocal('你已不在此房間座位(被請離或已離開)。');
+ if(pl[seat].sid&&pl[seat].sid!==mySid)return exitLocal('同一個名字已在另一個分頁/裝置登入,此頁面已停用。請只保留一個頁面。');
  const playing=G.state=='play'&&g&&g.phase!='over';
  const matchOver=g&&g.phase=='over'&&g.next&&g.next.over;
  const full=[0,1,2,3].every(s=>pl[s]);
@@ -474,8 +510,12 @@ function render(){
  set('cManual',cfg.manual?'1':'0');set('cMulti',cfg.multi||'head');
  E('hkCfg').style.display=cfg.mode!='tw'?'':'none';E('twCfg').style.display=cfg.mode=='tw'?'':'none';
  E('vnNote').style.display=cfg.mode=='vn'?'':'none';
+ E('legend').innerHTML=[0,1,2,3].map(s=>`<span class="dot" style="background:${PC[s]}"></span>${pl[s]?pl[s].name:'-'}`).join('');
+ const staleTiles=g&&g.v===VER&&A(g.disc).some(x=>!x.includes('@'));
+ E('stale').innerHTML=staleTiles?'<div class="alert">⚠ 偵測到仍有舊版頁面連線(灰色「?」的牌就是舊版頁面打出的)。請所有人的所有分頁、裝置關掉重開,並確認標題顯示 v7。</div>':'';
  const P=E('players');P.innerHTML='';
  for(let s=0;s<4;s++){const d=document.createElement('div');d.className='box pl'+(g&&g.turn==s&&playing?' me':'');
+  d.style.borderLeft='8px solid '+PC[s];
   const sw=g?WN[(s-g.dealer+4)%4]:WN[s];
   let h=`<b>${sw} ${pl[s]?pl[s].name:'(空位)'}${g&&g.dealer==s?' 🅳莊':''}</b> 分數:<b>${sc[s]||0}</b>`;
   if(pl[s]&&!pl[s].bot&&!online(s))h+=` <span class="off">⚠離線${playing?'(電腦暫代)':''}</span>`;
@@ -483,27 +523,39 @@ function render(){
   if(pl[s]&&pl[s].bot&&host&&!playing)h+=` <button onclick="delBot(${s})">移除</button>`;
   if(pl[s]&&!pl[s].bot&&s!=seat&&host&&!playing)h+=` <button onclick="kick(${s})">請走</button>`;
   d.innerHTML=h;
-  if(g&&s!=seat){const bw=document.createElement('div');A(g.hands[s]).forEach(()=>bw.appendChild(backEl()));d.appendChild(bw);}
+  if(g&&s!=seat){const bw=document.createElement('div');const n=A(g.hands[s]).length;
+   bw.innerHTML=`<span class="cnt">手牌 ${n} 張 </span>`;A(g.hands[s]).forEach(()=>bw.appendChild(backEl()));d.appendChild(bw);}
   if(g){const fw=document.createElement('div');A(g.flowers[s]).forEach(t=>fw.appendChild(tileEl(t,true)));d.appendChild(fw);
    const mw=document.createElement('div');ML(g,s).forEach(m=>{parseM(m).tok.forEach(t=>mw.appendChild(tileEl(t,true)));mw.append(' ');});d.appendChild(mw);}
   P.appendChild(d);}
  const D=E('disc');D.innerHTML='';
- if(g){const dl=A(g.disc);dl.forEach((t,i)=>D.appendChild(tileEl(t,true,null,(i==dl.length-1&&g.phase=='claim'&&g.lastKind=='discard')?'lastd':'')));}
+ if(g){const dl=A(g.disc);
+  dl.forEach((x,i)=>{const [t,o]=x.split('@');
+   const known=o!==undefined&&PC[+o]!==undefined,c=known?PC[+o]:'#9e9e9e';
+   const e=tileEl(t,true,null,(i==dl.length-1&&g.phase=='claim'&&g.lastKind=='discard')?'lastd':'');
+   e.style.boxShadow=`0 0 0 3px ${c}`;e.style.borderBottom='4px solid '+c;
+   const w=document.createElement('div');w.className='dtile';w.appendChild(e);
+   const who=document.createElement('div');who.className='who';who.style.background=c;
+   who.textContent=known?WN[(+o-g.dealer+4)%4]:'?';
+   w.appendChild(who);w.title=known&&pl[+o]?pl[+o].name:'';
+   D.appendChild(w);});D.scrollTop=D.scrollHeight;}
  const H=E('hand'),Ac=E('acts'),MX=E('myextra');H.innerHTML='';Ac.innerHTML='';MX.innerHTML='';
  if(g){
   A(g.flowers[seat]).forEach(t=>MX.appendChild(tileEl(t,true)));MX.append(' ');
   ML(g,seat).forEach(m=>{parseM(m).tok.forEach(t=>MX.appendChild(tileEl(t,true)));MX.append(' ');});
   const allH=A(g.hands[seat]);let my=allH;const myTurn=g.phase=='discard'&&g.turn==seat;let drawn='';
+  if(!(playing&&myTurn))selKey='';
   if(myTurn&&g.drawn&&my.includes(g.drawn)){drawn=g.drawn;my=my.slice();my.splice(my.indexOf(drawn),1);}
   const hint={};
   if(playing&&myTurn)[...new Set(allH)].forEach(u=>{const h2=allH.slice();h2.splice(h2.indexOf(u),1);if(waitsFor(g,seat,h2).length)hint[u]=1;});
-  my.forEach(t=>H.appendChild(tileEl(t,false,()=>discard(t),hint[t]?'ting':'')));
-  if(drawn)H.appendChild(tileEl(drawn,false,()=>discard(drawn),'new'+(hint[drawn]?' ting':'')));
+  const pick=(t,k)=>()=>{if(!COARSE){discard(t);return;}if(selKey===k){discard(t);}else{selKey=k;render();}};
+  my.forEach((t,i)=>{const k=t+'#'+i;H.appendChild(tileEl(t,false,pick(t,k),(hint[t]?'ting':'')+(selKey===k?' sel':'')));});
+  if(drawn){const k=drawn+'#d';H.appendChild(tileEl(drawn,false,pick(drawn,k),'new'+(hint[drawn]?' ting':'')+(selKey===k?' sel':'')));}
   const btn=(txt,f,c)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=f;if(c)b.className=c;Ac.appendChild(b);};
   if(playing&&!myTurn&&allH.length%3==1){const w=waitsFor(g,seat,allH);
    if(w.length){Ac.append('聽牌: ');w.forEach(t=>Ac.appendChild(tileEl(t,true)));Ac.append(' ');}}
   if(playing&&myTurn){
-   Ac.append('輪到你:點牌打出(有「聽」標記=打出後可聽牌) ');
+   Ac.append(COARSE?'輪到你:點一下選牌,再點一次打出(「聽」=打出後可聽牌) ':'輪到你:點牌打出(有「聽」標記=打出後可聽牌) ');
    const r=calcWin(g,seat,{self:true,kong:g.kong,haidi:g.haidi}),ok=okWin(r);
    if(ok||cfg.manual)btn('自摸'+(ok?`(${r.total}${cfg.mode=='tw'?'台':'番'})`:''),selfWin,'hot');
    if(ok){const d=document.createElement('div');d.className='dim';d.textContent='糊牌預覽:'+itemsTxt(r);Ac.appendChild(d);}
