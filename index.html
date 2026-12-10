@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08432b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>聯機麻雀 v7 – 廣東 / 台灣 / 越南</title>
+<title>聯機麻雀 v9 – 廣東 / 台灣 / 越南</title>
 <style>
 :root{--tw:min(40px,calc((100vw - 48px)/9 - 4px))}
 html{-webkit-text-size-adjust:100%}
@@ -35,6 +35,10 @@ input,select{padding:6px;font-size:16px;max-width:100%}
 .dtile{display:inline-block;margin:2px;text-align:center;vertical-align:top}
 .dtile .tile{margin:0;display:block}
 .dtile .who{margin-top:2px;font-size:10px;line-height:13px;color:#111;font-weight:bold;border-radius:3px}
+.wbox{background:rgba(0,0,0,.25);border-radius:8px;padding:6px;margin:6px 0}
+.wbox.win{background:rgba(255,215,64,.18);outline:3px solid gold}
+#ov{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:50;overflow:auto;padding:8px}
+#ovbox{max-width:900px;margin:10px auto;background:#0a4a30;border-radius:12px;padding:10px;box-shadow:0 0 20px #000}
 #disc{max-height:220px;overflow:auto}
 @media (max-width:700px){
  body{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
@@ -49,13 +53,14 @@ input,select{padding:6px;font-size:16px;max-width:100%}
  #mybox{position:sticky;bottom:0;z-index:5;background:#0a4a30;box-shadow:0 -4px 10px rgba(0,0,0,.45)}
 }
 </style></head><body>
-<h2>🀄 聯機麻雀 <span class="dim">廣東13張 / 台灣16張 / 越南(百搭) · v7</span></h2>
+<h2>🀄 聯機麻雀 <span class="dim">廣東13張 / 台灣16張 / 越南(百搭) · v9</span></h2>
 <div id="login" class="box">
  名字 <input id="name" size="8"> 房號 <input id="room" size="6" value="1234">
  <button class="go" onclick="join()">加入房間</button>
 </div>
 <div id="game" style="display:none">
  <div class="box" id="info"></div>
+ <div class="box" id="result"></div>
  <div class="box cfg" id="cfgbox">
   <b>規則設定</b>(只有房主可改)<br>
   <label>玩法 <select id="cMode" onchange="saveCfg()"><option value="hk">廣東麻雀 13張</option><option value="tw">台灣麻將 16張</option><option value="vn">越南麻雀 13張+8隻百搭</option></select></label>
@@ -79,12 +84,12 @@ input,select{padding:6px;font-size:16px;max-width:100%}
  <div class="row" id="players"></div>
  <div class="box"><b>牌海</b> <span id="legend" class="dim"></span><div id="stale"></div><div id="disc"></div></div>
  <div class="box" id="mybox"><b>我的牌</b> <span id="myextra"></span><div id="hand"></div><div id="acts"></div></div>
- <div class="box" id="result"></div>
 </div>
 <div class="row">
  <div class="box pl"><b>🏆 總排行榜</b><div id="lb">-</div></div>
  <div class="box pl"><b>📜 戰績</b><div id="hist">-</div></div>
 </div>
+<div id="ov"><div id="ovbox"></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -96,7 +101,7 @@ const firebaseConfig={
 };
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database();
-const VER=7;
+const VER=9;
 const mySid=Math.random().toString(36).slice(2)+Date.now().toString(36);
 const DEF={mode:'hk',len:'es',flowers:true,minFan:3,cap:10,pay:'full',unit:1,base:30,per:10,special:true,manual:false,multi:'head'};
 const ROUNDS={hand:0,e:1,es:2,all:4};
@@ -105,12 +110,13 @@ const NUM=['','一','二','三','四','五','六','七','八','九'];
 const HKU=[1,2,4,8,16,24,32,48,64,96,128,192,256,384];
 const PC=['#ff5252','#29b6f6','#ff9800','#ab47bc'];
 const COARSE=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
-let R,seat=-1,G={},myName="",code="",lastResolved=0,lastAuto="",botKey="",selKey="";
+let R,seat=-1,G={},myName="",code="",lastResolved=0,lastAuto="",botKey="",selKey="",dismissHn=0;
 document.getElementById('name').value=localStorage.mjName||"";
 
 /* ---------- 工具 ---------- */
 const A=s=>s?String(s).split(','):[];
 const J=a=>a.join(',');
+const arr=x=>Array.isArray(x)?x:(x&&typeof x=='object'?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]):[]);
 const realOf=t=>t.includes('~')?t.split('~')[1]:t;
 const baseOf=t=>t.split('~')[0];
 const ord=t=>{const r=realOf(t);return 'mpszfj'.indexOf(r[0])*10+ +r[1];};
@@ -318,6 +324,7 @@ db.ref('.info/connected').on('value',s=>{if(s.val())markOnline();});
 function exitLocal(msg){
  if(R){R.off();R.child('history').off();}
  seat=-1;G={};
+ document.getElementById('ov').style.display='none';
  document.getElementById('game').style.display='none';document.getElementById('login').style.display='';
  if(msg)alert(msg);}
 function join(){
@@ -332,7 +339,7 @@ function join(){
   if(!ok||seat<0)return alert('房間已滿');
   document.getElementById('login').style.display='none';document.getElementById('game').style.display='';
   markOnline();
-  R.on('value',s=>{G=s.val()||{};render();});
+  R.on('value',s=>{G=s.val()||{};safeRender();});
   R.child('history').limitToLast(8).on('value',s=>{const v=s.val()||{};
    document.getElementById('hist').innerHTML=Object.values(v).reverse().map(x=>`<div class="dim">${x.text}</div>`).join('')||'-';});});}
 function leaveRoom(){
@@ -443,20 +450,22 @@ function resolve(){
 
 function endHand(S,wins,from,o){
  const cfg=G.cfg,nx={dealer:S.dealer,rw:S.rw,cnt:S.cnt,over:false},nm=s=>G.players[s].name;
- let text,dl=[0,0,0,0],itxt='';const u=cfg.mode=='tw'?'台':'番';
- if(!wins.length){text='流局(荒莊,莊家連莊)';nx.cnt++;itxt='-';}
- else{const self=from<0,parts=[],its=[];
+ let text,dl=[0,0,0,0];const u=cfg.mode=='tw'?'台':'番',detail=[];
+ if(!wins.length){text='流局(荒莊,莊家連莊)';nx.cnt++;}
+ else{const self=from<0,parts=[];
   wins.forEach(w=>{const r=calcWin(S,w,{self,tile:S.last,kong:o.kong,haidi:o.haidi,rob:o.rob});
    payments(S,w,from,r.total).forEach((x,i)=>dl[i]+=x);
-   parts.push(`${nm(w)} ${self?'自摸':'食糊'} ${r.total}${u}`);its.push(`${nm(w)}:${itemsTxt(r)}`);});
+   detail.push({w:w,total:r.total,items:itemsTxt(r)});
+   parts.push(`${nm(w)} ${self?'自摸':'食糊'} ${r.total}${u}`);});
   text=parts.join(' + ')+(self?'':`(出銃:${nm(from)})`)+' | '+dl.map((x,s)=>`${nm(s)} ${x>0?'+':''}${x}`).join(' ');
-  itxt=its.join('<br>');
   if(wins.includes(S.dealer))nx.cnt++;else{nx.dealer=(S.dealer+1)%4;nx.cnt=0;if(nx.dealer==0)nx.rw++;}
   R.child('scores').transaction(sc=>{sc=sc||{0:0,1:0,2:0,3:0};for(let s=0;s<4;s++)sc[s]=(sc[s]||0)+dl[s];return sc;});
   for(let s=0;s<4;s++)if(!isBot(s))db.ref('leaderboard/'+nm(s).replace(/[.#$\[\]\/]/g,'_')).transaction(v=>{
    v=v||{pts:0,hands:0,wins:0};v.pts+=dl[s];v.hands++;if(wins.includes(s))v.wins++;return v;});}
  if(cfg.len=='hand'||nx.rw>=ROUNDS[cfg.len])nx.over=true;
- S.phase='over';S.result={text,items:itxt,dl};S.next=nx;S.winner=wins.length?wins[0]:-1;
+ S.phase='over';
+ S.result={text,dl,winners:wins,from,self:wins.length>0&&from<0,tile:wins.length?(from<0?(S.drawn||''):(S.last||'')):'',detail};
+ S.next=nx;S.winner=wins.length?wins[0]:-1;
  R.child('history').push({time:Date.now(),text:`[${WN[S.rw]}圈${S.dealer+1}局] `+text});
  commit(S);}
 
@@ -491,6 +500,32 @@ function chowOpts(h,t){if(t[0]=='z')return[];const n=+t[1],s=t[0],o=[],js=[...ne
  return o;}
 function ruleText(c){const m=c.mode=='tw'?`台灣16張 底${c.base} 每台${c.per}`:`${c.mode=='vn'?'越南13張(百搭)':'廣東13張'} ${c.minFan}番起糊 ${c.cap}番封頂 ${c.pay=='full'?'全銃':'半銃'}${c.flowers?' 有花':' 無花'}`;
  return m+` | ${c.manual?'手動食糊':'自動偵測'} | ${c.multi=='all'?'多家食糊':'頭碰'}`;}
+
+/* 結算畫面:贏家整副牌(含順/刻子、食糊牌)+番種+分數;全程防呆,任何欄位缺漏都不會中斷 */
+function buildResult(g,pl){
+ const r=g.result||{},u=G.cfg.mode=='tw'?'台':'番',root=document.createElement('div');
+ const wins=arr(r.winners).map(Number),detail=arr(r.detail),dl=arr(r.dl);
+ const nameOf=s=>(pl[s]&&pl[s].name)||('座位'+s);
+ const head=document.createElement('div');
+ head.innerHTML=`<div style="font-size:20px;font-weight:bold">${wins.length?'🎉 '+wins.map(nameOf).join('、')+(r.self?' 自摸':' 食糊'+(r.from>=0?'(出銃:'+nameOf(r.from)+')':'')):'流局(荒莊)'}</div><div class="dim">${r.text||''}</div>`;
+ root.appendChild(head);
+ for(let s=0;s<4;s++){
+  const win=wins.includes(s),det=detail.find(x=>x&&+x.w===s),d=document.createElement('div');d.className='wbox'+(win?' win':'');
+  const v=dl[s]||0;
+  d.innerHTML=`<b style="color:${PC[s]}">■</b> <b>${nameOf(s)}</b> ${win&&det?`— <b>${det.total}${u}</b>:${det.items}`:''} <span class="dim">(${v>0?'+':''}${v})</span>`;
+  const row=document.createElement('div');
+  A(g.flowers&&g.flowers[s]).forEach(t=>row.appendChild(tileEl(t,true)));row.append(' ');
+  ML(g,s).forEach(m=>{parseM(m).tok.forEach(t=>row.appendChild(tileEl(t,!win)));row.append(' ');});
+  let hh=A(g.hands&&g.hands[s]).slice();
+  if(win&&r.self&&r.tile){const i=hh.indexOf(r.tile);if(i>=0)hh.splice(i,1);}
+  hh.forEach(t=>row.appendChild(tileEl(t,!win)));
+  if(win&&r.tile){const e=tileEl(r.tile,false,null,'new');e.style.outline='3px solid gold';row.appendChild(e);row.append(r.self?' ← 自摸牌':' ← 食糊牌');}
+  d.appendChild(row);root.appendChild(d);}
+ return root;}
+
+function safeRender(){try{render();}catch(e){console.error(e);
+ const x=document.getElementById('stale');if(x)x.innerHTML='<div class="alert">畫面更新出錯:'+(e&&e.message)+'(請截圖給開發者)</div>';}}
+
 function render(){
  if(!G.cfg||seat<0)return;const pl=G.players||{},g=G.g,cfg=G.cfg,sc=G.scores||{},E=id=>document.getElementById(id);
  if(!pl[seat]||pl[seat].bot)return exitLocal('你已不在此房間座位(被請離或已離開)。');
@@ -502,7 +537,7 @@ function render(){
  E('info').innerHTML=`房號 <b>${code}</b> | 我:${myName}(座位${seat}${host?' 房主':''}) | 房主:${hs>=0?pl[hs].name:'-'} | ${ruleText(cfg)} | ${{hand:'單局',e:'東風戰',es:'半莊',all:'全莊'}[cfg.len]}`+
   (g?` | <b>${WN[g.rw]}圈 第${g.dealer+1}局</b> 莊:${pl[g.dealer]?pl[g.dealer].name:''} 連莊${g.cnt} | 餘牌 ${A(g.wall).length}`:'')+
   `<br>`+(host?`${!playing?(full?(g&&g.phase=='over'&&!matchOver?`<button class="go" onclick="nextHand()">下一局</button>`:`<button class="go" onclick="newMatch()">${g?'重新開賽':'開始遊戲'}</button>`):'需要4人(可加電腦) '):''}${g?`<button class="stop" onclick="stopGame()">中止牌局</button>`:''}<button class="warn" onclick="resetScores()">重置分數</button><button class="warn" onclick="clearLB()">清空排行榜</button>`:'')+
-  `<button class="stop" onclick="leaveRoom()">離開房間</button>`;
+  `<button class="stop" onclick="leaveRoom()">離開房間</button>`+(g&&g.phase=='over'&&g.result&&dismissHn===g.hn?`<button class="hot" onclick="dismissHn=0;safeRender()">查看結算</button>`:'');
  E('cfgbox').style.display=playing?'none':'';
  const set=(id,v,chk)=>{const e=E(id);if(document.activeElement!==e){chk?e.checked=v:e.value=v;}e.disabled=!host;};
  set('cMode',cfg.mode);set('cLen',cfg.len);set('cFlower',cfg.flowers,1);set('cMin',cfg.minFan);set('cCap',cfg.cap);set('cPay',cfg.pay);
@@ -511,8 +546,24 @@ function render(){
  E('hkCfg').style.display=cfg.mode!='tw'?'':'none';E('twCfg').style.display=cfg.mode=='tw'?'':'none';
  E('vnNote').style.display=cfg.mode=='vn'?'':'none';
  E('legend').innerHTML=[0,1,2,3].map(s=>`<span class="dot" style="background:${PC[s]}"></span>${pl[s]?pl[s].name:'-'}`).join('');
- const staleTiles=g&&g.v===VER&&A(g.disc).some(x=>!x.includes('@'));
- E('stale').innerHTML=staleTiles?'<div class="alert">⚠ 偵測到仍有舊版頁面連線(灰色「?」的牌就是舊版頁面打出的)。請所有人的所有分頁、裝置關掉重開,並確認標題顯示 v7。</div>':'';
+ const staleTiles=g&&g.v>=7&&A(g.disc).some(x=>!x.includes('@'));
+ E('stale').innerHTML=staleTiles?'<div class="alert">⚠ 偵測到仍有舊版頁面連線(灰色「?」的牌就是舊版頁面打出的)。請所有人的所有分頁、裝置關掉重開,並確認標題顯示 v9。</div>':'';
+
+ /* 結算區放在最前面,先畫,避免後面任何錯誤影響結算顯示 */
+ const RS=E('result'),OV=E('ov'),OB=E('ovbox');RS.innerHTML='';
+ if(g&&g.phase=='over'&&g.result){
+  RS.style.display='';
+  RS.appendChild(buildResult(g,pl));
+  if(matchOver){const m=document.createElement('div');m.innerHTML='<b>🏁 賽事結束!</b>';RS.appendChild(m);}
+  if(dismissHn!==g.hn){
+   OB.innerHTML='';OB.appendChild(buildResult(g,pl));
+   if(matchOver){const m=document.createElement('div');m.style.margin='6px 0';m.innerHTML='<b>🏁 賽事結束!</b>';OB.appendChild(m);}
+   const bar=document.createElement('div');bar.style.marginTop='8px';
+   bar.innerHTML=`<button class="warn" onclick="dismissHn=G.g.hn;safeRender()">關閉</button>`+(host?(matchOver?`<button class="go" onclick="newMatch()">重新開賽</button>`:`<button class="go" onclick="nextHand()">下一局</button>`):'<span class="dim"> 等待房主開始下一局</span>');
+   OB.appendChild(bar);OV.style.display='block';
+  }else OV.style.display='none';
+ }else{OV.style.display='none';RS.style.display='none';}
+
  const P=E('players');P.innerHTML='';
  for(let s=0;s<4;s++){const d=document.createElement('div');d.className='box pl'+(g&&g.turn==s&&playing?' me':'');
   d.style.borderLeft='8px solid '+PC[s];
@@ -548,7 +599,7 @@ function render(){
   if(myTurn&&g.drawn&&my.includes(g.drawn)){drawn=g.drawn;my=my.slice();my.splice(my.indexOf(drawn),1);}
   const hint={};
   if(playing&&myTurn)[...new Set(allH)].forEach(u=>{const h2=allH.slice();h2.splice(h2.indexOf(u),1);if(waitsFor(g,seat,h2).length)hint[u]=1;});
-  const pick=(t,k)=>()=>{if(!COARSE){discard(t);return;}if(selKey===k){discard(t);}else{selKey=k;render();}};
+  const pick=(t,k)=>()=>{if(!COARSE){discard(t);return;}if(selKey===k){discard(t);}else{selKey=k;safeRender();}};
   my.forEach((t,i)=>{const k=t+'#'+i;H.appendChild(tileEl(t,false,pick(t,k),(hint[t]?'ting':'')+(selKey===k?' sel':'')));});
   if(drawn){const k=drawn+'#d';H.appendChild(tileEl(drawn,false,pick(drawn,k),'new'+(hint[drawn]?' ting':'')+(selKey===k?' sel':'')));}
   const btn=(txt,f,c)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=f;if(c)b.className=c;Ac.appendChild(b);};
@@ -583,12 +634,6 @@ function render(){
    if(need.every(s=>G.resp&&G.resp[s])){const rs=(pl[g.lastFrom]&&isAuto(g.lastFrom))?driver():g.lastFrom;
     if(seat==rs&&lastResolved!=g.lastId){lastResolved=g.lastId;resolve();}}}
  }
- const RS=E('result');RS.innerHTML='';
- if(g&&g.phase=='over'&&g.result){
-  RS.innerHTML=`<b>結果:</b>${g.result.text}<br><b>番種:</b>${g.result.items}${matchOver?'<br><b>🏁 賽事結束!</b>':''}`;
-  for(let s=0;s<4;s++){const w=document.createElement('div');w.append((pl[s]?pl[s].name:s)+': ');
-   ML(g,s).forEach(m=>{parseM(m).tok.forEach(t=>w.appendChild(tileEl(t,true)));w.append(' ');});
-   A(g.hands[s]).forEach(t=>w.appendChild(tileEl(t,true)));RS.appendChild(w);}}
  botCheck();}
 db.ref('leaderboard').on('value',s=>{const v=s.val()||{};
  document.getElementById('lb').innerHTML=Object.entries(v).sort((a,b)=>b[1].pts-a[1].pts).map(([k,x],i)=>`<div>${i+1}. ${k} — ${x.pts} 分(${x.hands}局 / 勝${x.wins})</div>`).join('')||'暫無紀錄';});
